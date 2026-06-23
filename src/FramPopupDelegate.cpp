@@ -8,9 +8,11 @@ namespace
 
 FRAMPopupDelegate::FRAMPopupDelegate(
                                       FRAMPopupBox& popup,
-                                      int hoverColumn)
+                                      int hoverColumn,
+                                      bool isUAna)
                                       : m_popup(popup),
-                                        m_hoverColumn(hoverColumn)
+                                        m_hoverColumn(hoverColumn),
+                                        m_isUAna(isUAna)
 {
   //nothing to do
 }
@@ -48,6 +50,23 @@ Wt::WWidget* FRAMPopupDelegate::update(
           catch( const boost::bad_any_cast& )
           {
             isotopics_json = "";
+          }
+
+          // Only show popup if uranium column and uranium isotopes are present
+          if(m_isUAna)
+          {
+            if( !contains_uranium_isotopes( isotopics_json.toUTF8() ))
+            {
+              return;
+            }
+          }
+          // Only show popup if plutonium column and plutonium isotopes are present
+          if(!m_isUAna)
+          {
+            if( !contains_plutonium_isotopes( isotopics_json.toUTF8() ))
+            {
+              return;
+            }
           }
 
       std::string popupHtml =
@@ -118,8 +137,7 @@ Wt::WWidget* FRAMPopupDelegate::update(
         addRow("Mass %",          "mass_percent",    true);
         addRow("Sigma (stat)",    "mass_sigma_stat", false);
         addRow("RSD (stat)",      "mass_rsd_stat",   true);
-        addRow("Sigma (stat+sys)","mass_sigma_sys",  false);
-        addRow("RSD (stat+sys)",  "mass_rsd_sys",    true);
+        addRow("Sigma (stat+sys)","mass_sigma_total",  false);
 
         popupHtml += "</table>";
       }
@@ -141,3 +159,76 @@ Wt::WWidget* FRAMPopupDelegate::update(
 }
 
 
+// Helper function to check if isotopics contains uranium
+bool FRAMPopupDelegate::contains_uranium_isotopes(const std::string &isotopics_json)
+{
+  if( isotopics_json.empty() )
+    return false;
+    
+  try
+  {
+    nlohmann::json results = nlohmann::json::parse( isotopics_json );
+    
+    // isotopics_result_json is an array of FRAMResults or RelActCalcAuto results
+    if( !results.is_array() )
+      return false;
+      
+    for( const auto &result : results )
+    {
+      if( !result.contains("Isotopics") || !result["Isotopics"].is_array() )
+        continue;
+        
+      for( const auto &nuc : result["Isotopics"] )
+      {
+        std::string nuclide = nuc.value("nuclide", std::string(""));
+        if( !nuclide.empty() && nuclide[0] == 'U' )
+        {
+          return true;
+        }
+      }
+    }
+  }
+  catch( const std::exception & )
+  {
+    return false;
+  }
+  
+  return false;
+}
+
+// Helper function to check if isotopics contains plutonium
+bool FRAMPopupDelegate::contains_plutonium_isotopes(const std::string &isotopics_json)
+{
+  if( isotopics_json.empty() )
+    return false;
+    
+  try
+  {
+    nlohmann::json results = nlohmann::json::parse( isotopics_json );
+    
+    // isotopics_result_json is an array of FRAMResults or RelActCalcAuto results
+    if( !results.is_array() )
+      return false;
+      
+    for( const auto &result : results )
+    {
+      if( !result.contains("Isotopics") || !result["Isotopics"].is_array() )
+        continue;
+        
+      for( const auto &nuc : result["Isotopics"] )
+      {
+        std::string nuclide = nuc.value("nuclide", std::string(""));
+        if( !nuclide.empty() && nuclide[0] == 'P' )
+        {
+          return true;
+        }
+      }
+    }
+  }
+  catch( const std::exception & )
+  {
+    return false;
+  }
+
+  return false;
+}

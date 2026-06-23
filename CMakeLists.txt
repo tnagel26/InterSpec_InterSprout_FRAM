@@ -128,7 +128,7 @@ set(LEAFLET_MAPS_KEY "n/a" CACHE STRING "Leaflet maps api key.")
 
 option(USE_REMOTE_RID "Enables using remote RID tool" ON)
 option(USE_REL_ACT_TOOL "Enables Relative Activity tool" ON)
-option(USE_LLM_INTERFACE "Enables the AI/LLM interface and MCP server code" ON)
+option(USE_LLM_INTERFACE "Enables the AI/LLM interface and MCP server code" OFF)
 
 
 
@@ -362,6 +362,8 @@ set(sources
     src/BatchPeak.cpp
     src/BatchActivity.cpp
     src/BatchInfoLog.cpp
+    src/FramPopupBox.cpp
+    src/FramPopupDelegate.cpp
     js/SpectrumChart.js
     js/InterSpec.js
 )
@@ -487,6 +489,9 @@ set(headers
     InterSpec/BatchPeak.h
     InterSpec/BatchActivity.h
     InterSpec/BatchInfoLog.h
+    InterSpec/FramResults.h
+    InterSpec/FramPopupBox.h
+    InterSpec/FramPopupDelegate.h
 )
 
 if(USE_DB_TO_STORE_SPECTRA)
@@ -705,7 +710,7 @@ set(SpecUtils_JAVA_SWIG OFF CACHE BOOL "")
 set(SpecUtils_ENABLE_D3_CHART ON CACHE BOOL "")
 set(SpecUtils_D3_SUPPORT_FILE_STATIC OFF CACHE BOOL "")
 set(SpecUtils_D3_SCRIPTS_RUNTIME_DIR "InterSpec_resources" CACHE STRING "")
-set(SpecUtils_ENABLE_URI_SPECTRA ${USE_QR_CODES} CACHE BOOL "")
+set(SpecUtils_ENABLE_URI_SPECTRA ${USE_QR_CODES} OFF CACHE BOOL "")
 set(SpecUtils_FLT_PARSE_METHOD "boost" CACHE STRING "")
 
 #add in all the subdirectories the project will always use

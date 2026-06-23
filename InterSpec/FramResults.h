@@ -43,12 +43,11 @@ struct FRAMResults
   struct NuclideResult
   {
     std::string m_nuclide;
-    double m_massFraction           = 0.0;
-    double m_massFractionSigmaStat  = 0.0;
-    double m_massFractionSigmaSys   = 0.0;
-    double m_massFractionRSDStat    = 0.0;
-    double m_massFractionRSDSys     = 0.0;
-    double m_totalPower             = 0.0;
+    double m_massFraction            = 0.0;
+    double m_massFractionSigmaStat   = 0.0;
+    double m_massFractionSigmaTotal  = 0.0;
+    double m_massFractionRSDStat     = 0.0;
+    double m_totalPower              = 0.0;
   };
   std::vector<NuclideResult> m_nuclideResults;
 
@@ -56,9 +55,9 @@ struct FRAMResults
   {
     std::string m_numeratorNuclide;
     std::string m_denominatorNuclide;
-    double m_massRatio        =  0.0;
-    double m_massRatioRSDStat = -1.0; // –1 = not applicable
-    double m_massRatioRSDSys  = -1.0;
+    double m_massRatio              =  0.0;
+    double m_massRatioRSDStat       = -1.0; // –1 = not applicable
+    double m_massRatioRSDTotal      = -1.0;
   };
   std::vector<MassRatios> m_massRatios;
 
@@ -66,11 +65,10 @@ struct FRAMResults
   double m_effective240Frac;
   double m_effective240SigmaStat;
   double m_effective240RSDStat;
-  double m_specificPower           =  0.0;
-  double m_specificPowerSigmaStat  =  0.0;
-  double m_specificPowerSigmaSys   =  0.0;
-  double m_specificPowerRSDStat    =  0.0;
-  double m_specificPowerRSDSys     =  0.0;
+  double m_specificPower            =  0.0;
+  double m_specificPowerSigmaStat   =  0.0;
+  double m_specificPowerSigmaTotal    =  0.0;
+  double m_specificPowerRSDStat     =  0.0;
 
   double m_timeSinceSep           = -1.0; // –1 = not applicable
   double m_timeSinceSepSigmaStat  = -1.0;
@@ -189,9 +187,8 @@ inline void from_json(const json& a_json, FRAMResults& a_framResult)
       nuclideResult.m_nuclide = jIso.value("nuclide", "");
       nuclideResult.m_massFraction = jIso.value("mass_percent", 0.0);
       nuclideResult.m_massFractionSigmaStat = jIso.value("mass_sigma_stat", 0.0);
-      nuclideResult.m_massFractionSigmaSys = jIso.value("mass_sigma_sys", 0.0);
+      nuclideResult.m_massFractionSigmaTotal = jIso.value("mass_sigma_total", 0.0);
       nuclideResult.m_massFractionRSDStat = jIso.value("mass_rsd_stat", 0.0);
-      nuclideResult.m_massFractionRSDSys = jIso.value("mass_rsd_sys", 0.0);
       nuclideResult.m_totalPower = jIso.value("total_power", 0.0);
       a_framResult.m_nuclideResults.emplace_back(std::move(nuclideResult));
     }
@@ -241,19 +238,14 @@ inline void from_json(const json& a_json, FRAMResults& a_framResult)
       jOther.at("specific_power_sigma_stat").get_to(a_framResult.m_specificPowerSigmaStat);
     }
 
-      if (jOther.contains("specific_power_sigma_sys"))
+      if (jOther.contains("specific_power_sigma_total"))
     {
-      jOther.at("specific_power_sigma_sys").get_to(a_framResult.m_specificPowerSigmaSys);
+      jOther.at("specific_power_sigma_total").get_to(a_framResult.m_specificPowerSigmaTotal);
     }
 
     if (jOther.contains("specific_power_rsd_stat"))
     {
       jOther.at("specific_power_rsd_stat").get_to(a_framResult.m_specificPowerRSDStat);
-    }
-
-    if (jOther.contains("specific_power_rsd_sys"))
-    {
-      jOther.at("specific_power_rsd_sys").get_to(a_framResult.m_specificPowerRSDSys);
     }
 
     if (jOther.contains("time_since_sep"))
@@ -330,9 +322,8 @@ inline void to_json(json& j, const FRAMResults::NuclideResult& n)
     {"nuclide",          n.m_nuclide},
     {"mass_percent",     n.m_massFraction},
     {"mass_sigma_stat",  n.m_massFractionSigmaStat},
-    {"mass_sigma_sys",   n.m_massFractionSigmaSys},
+    {"mass_sigma_total", n.m_massFractionSigmaTotal},
     {"mass_rsd_stat",    n.m_massFractionRSDStat},
-    {"mass_rsd_sys",     n.m_massFractionRSDSys},
     {"total_power",      n.m_totalPower}
   };
 }
@@ -345,8 +336,7 @@ inline void to_json(json& j, const FRAMResults::MassRatios& m)
     {"numerator",                m.m_numeratorNuclide},
     {"denominator",              m.m_denominatorNuclide},
     {"relative_mass",            m.m_massRatio},
-    {"relative_mass_rsd_stat",   m.m_massRatioRSDStat},
-    {"relative_mass_rsd_sys",    m.m_massRatioRSDSys}
+    {"relative_mass_rsd_stat",   m.m_massRatioRSDStat}
   };
 }
 
@@ -379,9 +369,8 @@ inline void to_json(json& j, const FRAMResults& r)
       {"effective_240_rsd_stat",         r.m_effective240RSDStat},
       {"specific_power",                 r.m_specificPower},
       {"specific_power_sigma_stat",      r.m_specificPowerSigmaStat},
-      {"specific_power_sigma_sys",       r.m_specificPowerSigmaSys},
+      {"specific_power_sigma_total",     r.m_specificPowerSigmaTotal},
       {"specific_power_rsd_stat",        r.m_specificPowerRSDStat},
-      {"specific_power_rsd_sys",         r.m_specificPowerRSDSys},
       {"time_since_sep",                 r.m_timeSinceSep},
       {"time_since_sep_sigma_stat",      r.m_timeSinceSepSigmaStat},
       {"time_since_sep_rsd_stat",        r.m_timeSinceSepRSDStat}

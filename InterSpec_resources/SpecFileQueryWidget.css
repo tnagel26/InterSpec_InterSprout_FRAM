@@ -29,3 +29,11 @@
     background-repeat: no-repeat, no-repeat;
     padding-right: 21px;  /* width of the image plus a little extra padding */
 }
+
+.hover-popup * {
+  background-color: white;
+}
+
+.Wt-popup {
+  background-color: white;
+}

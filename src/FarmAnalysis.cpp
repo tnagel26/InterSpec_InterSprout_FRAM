@@ -649,8 +649,8 @@ FRAMResults run_fram_isotopics(
     return result;//blank
   }
 
-  //find and convert the AnalysisResults.json into a FRAMResults object
-  std::filesystem::path framJsonPath = std::filesystem::path(fram_output_path) / "AnalysisResults.json";
+  //find and convert the AnalysisResultsJSON.json into a FRAMResults object
+  std::filesystem::path framJsonPath = std::filesystem::path(fram_output_path) / "AnalysisResultsJSON.json";
   result = parse_FRAM_json(framJsonPath);
   result.m_FRAMHeader.m_analysis_program = "FRAM";
 
@@ -876,10 +876,10 @@ FRAMResults parse_FRAM_json(std::filesystem::path a_filePath)
 
   std::ifstream input_file(a_filePath);
   if (!input_file.is_open())
-    throw std::runtime_error("Could not open FRAM AnalysisResults.json: " + a_filePath.string());
+    throw std::runtime_error("Could not open FRAM AnalysisResultsJSON.json: " + a_filePath.string());
 
   nlohmann::json data = nlohmann::json::parse(input_file);
-  return data.get<FRAMResults>();
+  return data[0].get<FRAMResults>();
 }
 
 } // namespace Farm

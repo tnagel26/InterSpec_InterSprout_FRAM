@@ -1050,13 +1050,13 @@ namespace
 
         case FileDataField::RelActUIsotopics:
         {
-          row[f] = "Test RelAct U";
+          //row[f] = "Test RelAct U";
           break;
         }
 
         case FileDataField::RelActPuIsotopics:
         {
-          row[f] = "Test RelAct Pu";
+          //row[f] = "Test RelAct Pu";
           break;
         }
 
@@ -2057,11 +2057,16 @@ void SpecFileQueryWidget::init()
   m_resultview->setRootIsDecorated( false ); //makes the tree look like a table! :)
   m_resultview->setAlternatingRowColors( true );
   m_resultview->setColumnWidth( 0, WLength(20,WLength::FontEx) );
-  int HoverColumn = SpecFileQuery::FramUIsotopics;
+  int HoverColumnU = SpecFileQuery::FramUIsotopics;
+  int HoverColumnPu = SpecFileQuery::FramPuIsotopics;
   m_framPopup = new FRAMPopupBox();
   m_resultview->setItemDelegateForColumn(
-                                  HoverColumn,
-                                  new FRAMPopupDelegate(*m_framPopup, HoverColumn)
+                                  HoverColumnU,
+                                  new FRAMPopupDelegate(*m_framPopup, HoverColumnU, true)
+                                      );
+  m_resultview->setItemDelegateForColumn(
+                                  HoverColumnPu,
+                                  new FRAMPopupDelegate(*m_framPopup, HoverColumnPu, false)
                                       );
   layout->addWidget( m_resultview, 3, 0 );
   layout->setRowStretch( 3, 5 );
